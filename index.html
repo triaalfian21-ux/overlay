@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlay Caster</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Cinzel+Decorative:wght@900&family=Montserrat:wght@800&family=Orbitron:wght@800&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+:root{--bg:#f4f5f7;--panel:#fff;--text:#14161a;--muted:#6b7280;--line:#d9dce1}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--panel:#1a1d23;--text:#eceef2;--muted:#9aa1ad;--line:#2b3038}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;padding:16px;max-width:1000px;margin-inline:auto}
+h1{font-size:18px;margin:0 0 4px}.sub{margin:0 0 12px;color:var(--muted);font-size:13px}
+.stage{container-type:inline-size;position:relative;width:100%;aspect-ratio:1920/400;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:#07080b}
+.panel,.bar2{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.bar2{margin-bottom:12px;align-items:end}.panel{margin-top:12px}
+.grp{font-weight:700;font-size:13px;margin-top:6px;padding-top:8px;border-top:1px solid var(--line)}.grp:first-child{border:0;margin:0;padding:0}
+.wide{grid-column:1/-1}
+label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+label.ck{flex-direction:row;align-items:center;gap:8px}label.ck input{width:auto}
+input,select{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%}
+input[type=color]{padding:2px;height:34px}input[type=range]{padding:0}
+.b{background:#6d5efc;color:#fff;border:0;border-radius:8px;padding:9px;font-size:14px;cursor:pointer}.b.g{background:#2b3038}
+#msg{grid-column:1/-1;font-size:13px;min-height:18px}
+body.o{background:transparent;padding:0;max-width:none}body.o h1,body.o .sub,body.o .panel,body.o .bar2,body.o .ph{display:none}
+body.o .stage{border:0;border-radius:0}
+.bg,.bg>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bg{background:radial-gradient(ellipse at 82% 50%,#555a66 0,#22252c 24%,#0a0b0e 60%),#07080b}
+.vig{position:absolute;inset:0;background:linear-gradient(90deg,#000a 0,#0000 60%),radial-gradient(ellipse at center,#0000 55%,#000c 100%)}
+.stk{position:absolute;inset:0;pointer-events:none}
+.bar{position:absolute;left:2%;width:62%;transform-origin:0 50%;opacity:0;border-radius:99px;background:linear-gradient(90deg,#0000,var(--c) 30%,#fff 85%,var(--c));box-shadow:0 0 1.2cqw var(--c);filter:blur(.12cqw)}
+.lgp{position:absolute;left:calc(var(--lx)*1%);top:calc(var(--ly)*1%);width:calc(var(--ls)*1cqw);aspect-ratio:1;transform:translate(-50%,-50%)}
+.lgi{position:absolute;inset:0;display:grid;place-items:center;opacity:0}
+.lgi>img,.lgi>video{width:100%;height:100%;object-fit:contain}
+.ph{border:.2cqw dashed #fff6;border-radius:1cqw;width:100%;height:100%;display:grid;place-items:center;color:#fff9;font:700 1.6cqw system-ui}
+.blk{position:absolute;left:calc(var(--px)*1%);top:calc(var(--py)*1%);transform:translate(-50%,-50%);text-align:center;white-space:nowrap;perspective:800px}
+.ln{line-height:1.2;letter-spacing:.04em;opacity:0}.ch{display:inline-block}
+#l1{font-family:var(--f1);font-weight:900;font-size:calc(var(--z1)*1cqw);color:var(--c1)}
+#l2{font-family:var(--f2);font-weight:800;font-size:calc(var(--z2)*1cqw);color:var(--c2);margin-top:.5cqw}
+#l3{font-family:var(--f2);font-weight:800;font-size:calc(var(--z3)*1cqw);color:var(--c2);margin-top:.5cqw}
+.acc{height:.3cqw;width:60%;margin:.8cqw auto 0;background:linear-gradient(90deg,#0000,var(--c),#0000);border-radius:9px;opacity:0}
+.glow .ln{text-shadow:0 0 .4em var(--c),0 0 .9em var(--c)}
+</style></head><body>
+<h1>Overlay Caster</h1>
+<p class="sub">Isi ID overlay dan kode rahasia, atur tampilan, lalu Simpan. Salin link overlay untuk OBS Browser Source.</p>
+<div class="bar2">
+<label>ID overlay<input id="oid" placeholder="contoh: alfvyyy-atas"></label>
+<label>Kode rahasia (min 6 karakter)<input id="osc" type="password" autocomplete="off"></label>
+<button class="b g" id="bLoad">Muat</button><button class="b" id="bSave">Simpan</button><button class="b g" id="bDup">Duplikat ke ID baru</button>
+<label class="ck wide"><input id="rem" type="checkbox"><span>Ingat ID dan kode di browser ini (jangan dicentang di komputer umum)</span></label>
+<label class="wide">Link untuk OBS<input id="olink" readonly onclick="this.select()"></label>
+<div id="msg"></div></div>
+<div class="stage" id="st"><div class="bg" id="bg"></div><div class="vig"></div><div class="stk" id="stk"></div>
+<div class="lgp"><div class="lgi" id="lgi"></div></div>
+<div class="blk"><div class="ln" id="l1"></div><div class="acc" id="ac"></div><div class="ln" id="l2"></div><div class="ln" id="l3"></div></div></div>
+<div class="panel" id="pn"><button class="b wide" id="rp">▶ Putar Ulang Animasi</button></div>
+<script>
+var SB="https://agslwguohmfatmiaagge.supabase.co",KEY="sb_publishable_rq4ohhh6aIq4cPrSo8QMwA_Hraq4ttQ";
+var $=function(i){return document.getElementById(i)},S=$("st"),tl,deb,R=gsap.utils.random,IDS=[],CF="'CustomF',sans-serif";
+var OID=new URLSearchParams(location.search).get("o");
+if(OID){document.body.classList.add("o");S.style.visibility="hidden"}
+var FO=[["'Cinzel Decorative',serif","Cinzel Decorative"],["'Bungee',sans-serif","Bungee"],["'Orbitron',sans-serif","Orbitron"],["'Montserrat',sans-serif","Montserrat"],[CF,"Font sendiri (isi URL font)"]];
+var CFG=[["Teks",[["t1","Baris 1 (judul)","text","LIMPUL JAGAD OBSTACLE",,1],["t2","Baris 2","text","SESI 1",,1],["t3","Baris 3","text","Supported by : ......",,1]]],
+["Font dan warna",[["f1","Font judul","select",FO[0][0],FO],["f2","Font baris 2 dan 3","select",FO[3][0],FO],["c1","Warna judul","color","#ffffff"],["c2","Warna baris 2 dan 3","color","#dfe6ee"],["c","Warna aksen / garis","color","#00e5ff"],
+["z1","Ukuran judul","range",3.6,[2,8,.1]],["z2","Ukuran baris 2","range",3,[1,6,.1]],["z3","Ukuran baris 3","range",1.9,[1,4,.1]]]],
+["Posisi",[["px","Teks geser kiri-kanan","range",36,[0,100,.5]],["py","Teks geser atas-bawah","range",50,[0,100,.5]],["lx","Logo geser kiri-kanan","range",82,[0,100,.5]],["ly","Logo geser atas-bawah","range",50,[0,100,.5]],["ls","Ukuran logo","range",17,[4,30,.5]]]],
+["Animasi",[["ai","Animasi teks masuk","select","up",[["up","Slide naik + fade"],["mask","Mask reveal (kiri ke kanan)"],["letter","Huruf satu per satu"],["zoom","Zoom blur"],["flip","Flip 3D"],["type","Typewriter"]],1],
+["ao","Animasi teks keluar","select","fade",[["fade","Fade"],["up","Naik + fade"],["mask","Mask tutup"],["none","Langsung hilang"]],1],
+["al","Animasi logo masuk","select","zoom",[["zoom","Zoom pop"],["fade","Fade"],["slide","Slide dari kanan"],["none","Langsung muncul"]],1],
+["md","Mode","select","hold",[["loop","Berulang (loop)"],["hold","Tahan terus (sekali jalan)"]],1],
+["h","Lama tampil sebelum keluar (detik)","range",4,[1,15,.5],1],
+["ks","Garis cyan di awal","check",1,,1],["ka","Garis aksen di bawah judul","check",1],["kg","Glow pada teks","check",0]]],
+["Aset (gambar kecil boleh upload; GIF dan video taruh di folder assets GitHub lalu isi URL, misal assets/logo.webm)",[["lu","URL logo","text",""],["ul","Upload gambar logo","file",,"image/*"],["bu","URL background","text",""],["ub","Upload gambar background","file",,"image/*"],["kb","Background gelap bawaan","check",1],["fu","URL font (woff2/ttf, opsional)","text",""]]]];
+var P=$("pn");
+CFG.forEach(function(g){var h=document.createElement("div");h.className="wide grp";h.textContent=g[0];P.appendChild(h);
+ g[1].forEach(function(c){var l=document.createElement("label"),e,t=c[2],sp=document.createElement("span");sp.textContent=c[1];
+  if(t=="select"){e=document.createElement("select");c[4].forEach(function(o){var op=document.createElement("option");op.value=o[0];op.textContent=o[1];e.appendChild(op)});e.value=c[3]}
+  else{e=document.createElement("input");e.type=t=="text"?"text":t=="check"?"checkbox":t;
+   if(t=="range"){e.min=c[4][0];e.max=c[4][1];e.step=c[4][2]}
+   if(t=="file")e.accept=c[4];
+   if(t=="check")e.checked=!!c[3];else if(t!="file")e.value=c[3]}
+  e.id=c[0];if(t!="file")IDS.push(c[0]);
+  if(t=="check"){l.className="ck";l.appendChild(e);l.appendChild(sp)}else{l.appendChild(sp);l.appendChild(e)}
+  if(/^t[123]$/.test(c[0]))l.className="wide";
+  if(t!="file")e.addEventListener("input",function(){sty();if(c[5]){clearTimeout(deb);deb=setTimeout(build,250)}});
+  P.appendChild(l)})});
+function g(i){var e=$(i);return e.type=="checkbox"?e.checked:e.value}
+function sty(){["px","py","lx","ly","ls","z1","z2","z3","c1","c2","c","f1","f2"].forEach(function(k){S.style.setProperty("--"+k,g(k))});
+ S.classList.toggle("glow",g("kg"));$("ac").style.display=g("ka")?"block":"none";$("bg").style.background=g("kb")?"":"none"}
+function isV(u){return /\.(webm|mp4|mov)(\?|$)/i.test(u)||u.indexOf("data:video")==0}
+function mk(u){var m;if(isV(u)){m=document.createElement("video");m.muted=true;m.loop=true;m.autoplay=true;m.playsInline=true;m.src=u;m.play().catch(function(){})}else{m=new Image();m.src=u}return m}
+function media(){var l=$("lgi"),b=$("bg"),lu=g("lu").trim(),bu=g("bu").trim();l.textContent="";
+ if(lu)l.appendChild(mk(lu));else{var p=document.createElement("div");p.className="ph";p.textContent="LOGO 3D";l.appendChild(p)}
+ b.textContent="";if(bu)b.appendChild(mk(bu))}
+function loadFont(){var u=g("fu").trim();if(!u)return;var f=new FontFace("CustomF","url("+u+")");f.load().then(function(x){document.fonts.add(x)}).catch(function(){msg("Font gagal dimuat, cek URL-nya",1)})}
+function split(el,t){el.textContent="";Array.from(t).forEach(function(c){var s=document.createElement("span");s.className="ch";s.textContent=c==" "?"\u00a0":c;el.appendChild(s)})}
+function inA(el,ty,at){var ch=el.children,n=ch.length,d=.9;
+ if(ty=="up")tl.fromTo(el,{y:40,opacity:0},{y:0,opacity:1,duration:.8,ease:"power3.out"},at);
+ else if(ty=="mask")tl.fromTo(el,{clipPath:"inset(0 100% 0 0)",x:-30,opacity:1},{clipPath:"inset(0 0% 0 0)",x:0,duration:.9,ease:"power3.inOut"},at);
+ else if(ty=="letter"){d=n*.04+.6;tl.set(el,{opacity:1},at).fromTo(ch,{y:40,opacity:0,rotationX:-80},{y:0,opacity:1,rotationX:0,duration:.6,stagger:.04,ease:"back.out(1.7)"},at)}
+ else if(ty=="zoom")tl.fromTo(el,{scale:1.7,opacity:0,filter:"blur(16px)"},{scale:1,opacity:1,filter:"blur(0px)",duration:.9,ease:"power3.out"},at);
+ else if(ty=="flip")tl.fromTo(el,{rotationX:-90,opacity:0,transformOrigin:"50% 100%"},{rotationX:0,opacity:1,duration:.9,ease:"back.out(1.4)"},at);
+ else{d=n*.05+.1;tl.set(el,{opacity:1},at).fromTo(ch,{opacity:0},{opacity:1,duration:.01,stagger:.05},at)}
+ return at+d}
+function build(){
+ if(tl)tl.kill();
+ var els=[],ac=$("ac"),lg=$("lgi"),stk=$("stk"),ai=g("ai"),ao=g("ao"),al=g("al"),hold=+g("h")||4,loop=g("md")=="loop",i;
+ [["l1","t1"],["l2","t2"],["l3","t3"]].forEach(function(p){var e=$(p[0]),t=g(p[1]).trim();split(e,t);e.style.display=t?"block":"none";if(t)els.push(e)});
+ stk.textContent="";var bars=[],py=+g("py");
+ if(g("ks"))for(i=0;i<16;i++){var b=document.createElement("div");b.className="bar";b.style.top=R(py-10,py+10)+"%";b.style.height=R(.25,1.1)+"cqw";stk.appendChild(b);bars.push(b)}
+ tl=gsap.timeline(loop?{repeat:-1,repeatDelay:.6}:{});
+ tl.set(els,{opacity:0,x:0,y:0,scale:1,rotationX:0,filter:"none",clipPath:"inset(0% 0% 0% 0%)"},0).set(ac,{opacity:1,scaleX:0},0).set(lg,{opacity:0,x:0,scale:1},0);
+ els.forEach(function(e){tl.set(e.children,{opacity:1,y:0,rotationX:0},0)});
+ if(bars.length)tl.set(bars,{opacity:0,scaleX:0},0);
+ var s=bars.length?.5:.2;
+ bars.forEach(function(b){var a=R(0,.12);tl.fromTo(b,{scaleX:0,opacity:1},{scaleX:R(.45,1),duration:.35,ease:"power3.out"},a).to(b,{opacity:0,duration:.25},a+.38)});
+ if(al=="zoom")tl.fromTo(lg,{scale:.5,opacity:0},{scale:1,opacity:1,duration:.9,ease:"back.out(1.8)"},s);
+ else if(al=="fade")tl.fromTo(lg,{opacity:0},{opacity:1,duration:.9},s);
+ else if(al=="slide")tl.fromTo(lg,{x:150,opacity:0},{x:0,opacity:1,duration:.9,ease:"power3.out"},s);
+ else tl.set(lg,{opacity:1},s);
+ var end=s;
+ els.forEach(function(e,k){end=Math.max(end,inA(e,ai,s+k*.35))});
+ tl.fromTo(ac,{scaleX:0},{scaleX:1,duration:.8,ease:"power3.out"},s+.3);
+ if(loop){var o=end+hold;
+  if(ao=="fade")tl.to(els,{opacity:0,duration:.5},o);
+  else if(ao=="up")tl.to(els,{y:-30,opacity:0,duration:.5,stagger:.1,ease:"power2.in"},o);
+  else if(ao=="mask")tl.to(els,{clipPath:"inset(0 0% 0 100%)",duration:.6,stagger:.1,ease:"power3.in"},o);
+  else tl.set(els,{opacity:0},o);
+  tl.to([ac,lg],{opacity:0,duration:.5},o)}
+}
+/* ---------- Supabase ---------- */
+function msg(t,bad){var m=$("msg");m.textContent=t;m.style.color=bad?"#e5484d":"#2fb36b"}
+function api(path,opt){opt=opt||{};opt.headers={apikey:KEY,"Content-Type":"application/json"};
+ return fetch(SB+"/rest/v1/"+path,opt).then(function(r){return r.text().then(function(t){var j;try{j=JSON.parse(t)}catch(e){}
+  if(!r.ok)throw new Error((j&&j.message)||t||("Error "+r.status));return j})})}
+function getCfg(id){return api("overlays?id=eq."+encodeURIComponent(id)+"&select=config,updated_at")}
+function cfg(){var o={};IDS.forEach(function(k){o[k]=g(k)});return o}
+function apply(c){IDS.forEach(function(k){if(c[k]===undefined)return;var e=$(k);if(e.type=="checkbox")e.checked=!!c[k];else e.value=c[k]});sty();media();loadFont();build();S.style.visibility="visible"}
+function link(id){$("olink").value=location.origin+location.pathname+"?o="+encodeURIComponent(id)}
+function chk(){var id=$("oid").value.trim();if(id.length<3){msg("Isi ID overlay dulu (minimal 3 karakter)",1);return}return id}
+function remember(){try{if($("rem").checked){localStorage.setItem("oc_id",$("oid").value);localStorage.setItem("oc_sc",$("osc").value)}else{localStorage.removeItem("oc_id");localStorage.removeItem("oc_sc")}}catch(e){}}
+function save(id){api("rpc/save_overlay",{method:"POST",body:JSON.stringify({p_id:id,p_secret:$("osc").value,p_config:cfg()})})
+ .then(function(){remember();link(id);msg("Tersimpan. Di OBS, refresh Browser Source (atau tunggu sekitar 10 detik).")}).catch(function(e){msg(e.message,1)})}
+$("bLoad").onclick=function(){var id=chk();if(!id)return;msg("Memuat...");
+ getCfg(id).then(function(r){link(id);if(!r.length){msg("ID ini belum ada. Atur tampilan lalu tekan Simpan untuk membuatnya.");return}apply(r[0].config);msg("Berhasil dimuat")}).catch(function(e){msg(e.message,1)})};
+$("bSave").onclick=function(){var id=chk();if(id)save(id)};
+$("bDup").onclick=function(){var id=chk();if(!id)return;var n=prompt("Nama overlay baru (contoh: alfvyyy-atas):");if(!n||n.trim().length<3)return;n=n.trim();$("oid").value=n;save(n)};
+$("rp").onclick=build;
+function comp(f,mw,type,q,cb){var im=new Image();im.onload=function(){var s=Math.min(1,mw/im.width),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL(type,q))};im.src=URL.createObjectURL(f)}
+function up(id,fld,mw,type,q){$(id).addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;
+ if(f.type=="image/gif"||f.type.indexOf("video")==0){msg("GIF dan video terlalu besar untuk database. Taruh file di folder assets di GitHub, lalu isi kolom URL (contoh: assets/logo.webm).",1);return}
+ comp(f,mw,type,q,function(d){if(d.length>250000)msg("Gambar masih besar ("+Math.round(d.length/1000)+" KB). Pakai gambar lebih kecil atau pakai URL.",1);$(fld).value=d;media()})})}
+up("ul","lu",500,"image/png");up("ub","bu",1280,"image/jpeg",.7);
+["lu","bu"].forEach(function(k){$(k).addEventListener("input",media)});$("fu").addEventListener("change",loadFont);
+sty();media();build();
+if(OID){var last="",poll=function(){getCfg(OID).then(function(r){if(r.length&&r[0].updated_at!=last){last=r[0].updated_at;apply(r[0].config)}}).catch(function(){})};poll();setInterval(poll,10000)}
+else{try{var si=localStorage.getItem("oc_id");if(si){$("oid").value=si;$("osc").value=localStorage.getItem("oc_sc")||"";$("rem").checked=true;link(si)}}catch(e){}}
+</script></body></html>
